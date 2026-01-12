@@ -120,6 +120,21 @@
   >
    <div class="thRow row d-flex align-center">
     <div class="col"><span>SEQ</span></div>
+    <div class="col text-center">
+     <span
+      class="icon-toggle-clickable"
+      title="Toggle ink layer visibility"
+      [class.dimmed]="visibilityMode === 'singleVisible'"
+      (click)="handleToggleHeaderVisibility()"
+     >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">
+       <path
+        fill="currentColor"
+        d="M12 5C6.5 5 2.1 8.2.5 12c1.6 3.8 6 7 11.5 7s9.9-3.2 11.5-7C21.9 8.2 17.5 5 12 5zm0 11c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0-6.5A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5z"
+       />
+      </svg>
+     </span>
+    </div>
     <div class="col bigger"><span>Ink</span></div>
     <div class="col"><span>Mesh</span></div>
     <div class="col"><span>Micron</span></div>
@@ -135,32 +150,48 @@
    >
     <p class="mt-15" style="color: rgba(255, 255, 255, 0.6)">No color rows loaded</p>
    </div>
-   <div class="exportFieldTable" *ngIf="colorRows.length > 0">
+   <div
+    class="exportFieldTable"
+    *ngIf="colorRows.length > 0"
+    cdkDropList
+    (cdkDropListDropped)="drop($event)"
+   >
     <div
      *ngFor="let row of colorRows; let i = index"
      class="row d-flex align-center"
      [class.removed-row]="row.removed"
-     [draggable]="!row.removed"
-     (dragstart)="onDragStart($event, i)"
-     (dragend)="onDragEnd($event)"
-     (dragover)="onDragOver($event)"
-     (dragenter)="onDragEnter($event, i)"
-     (dragleave)="onDragLeave($event)"
-     (drop)="onDrop($event, i)"
+     cdkDrag
+     [cdkDragDisabled]="row.removed"
      [style.cursor]="row.removed ? 'not-allowed' : 'move'"
      [style.pointer-events]="row.removed ? 'none' : 'auto'"
     >
      <div class="col d-flex align-center gap-3">
-      <span class="icon-DRAG" [style.cursor]="row.removed ? 'not-allowed' : 'grab'"></span>
+      <span
+       class="icon-DRAG"
+       [style.cursor]="row.removed ? 'not-allowed' : 'grab'"
+       cdkDragHandle
+      ></span>
       <span>{{ getSequenceNumber(i) }}</span>
+     </div>
+     <div class="col text-center">
+      <span
+       class="icon-toggle-clickable"
+       [class.disabled]="row.removed"
+       [class.dimmed]="isInkDimmed(row.colorName)"
+       title="Toggle ink layer visibility"
+       (click)="!row.removed && handleToggleInkVisibility(row.colorName)"
+      >
+       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">
+        <path
+         fill="currentColor"
+         d="M12 5C6.5 5 2.1 8.2.5 12c1.6 3.8 6 7 11.5 7s9.9-3.2 11.5-7C21.9 8.2 17.5 5 12 5zm0 11c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0-6.5A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5z"
+        />
+       </svg>
+      </span>
      </div>
      <div class="col bigger">
       <div class="d-flex gap-5 align-center">
-       <div
-        class="fieldIcon"
-        (click)="handleToggleLayerVisibility(row.colorName)"
-        style="cursor: pointer"
-       >
+       <div class="fieldIcon">
         <span
          *ngIf="isCompoundPlate(row) || isWhiteUB(row.colorName)"
          class="icon-colorIcon"
@@ -234,8 +265,8 @@
       [style.opacity]="row.removed ? 0.3 : 1"
      >
       <app-sub-menu
+       *ngIf="!row.removed"
        [items]="['Edit', 'Add second hit...', 'Remove color']"
-       [hidden]="row.removed"
        (onItemClick)="handleColorRowMenuClick($event, row.id)"
       ></app-sub-menu>
      </div>
@@ -253,7 +284,7 @@
   <app-edit-separation-modal
    [isOpen]="isSeparationModalOpen"
    [editData]="editingRow"
-   (onClose)="isSeparationModalOpen = false; editingRow = null"
+   (onClose)="handleCancel($event)"
    (onSave)="handleSaveSeparationColor($event)"
   >
   </app-edit-separation-modal>
@@ -262,7 +293,7 @@
    [isOpen]="isCompoundModalOpen"
    [editData]="editingRow"
    [availableColors]="getAvailableColors()"
-   (onClose)="isCompoundModalOpen = false; editingRow = null"
+   (onClose)="handleCancel($event)"
    (onSave)="handleSaveCompoundPlate($event)"
   >
   </app-compound-plate-modal>

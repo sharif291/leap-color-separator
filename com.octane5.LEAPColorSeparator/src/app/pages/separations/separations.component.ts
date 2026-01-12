@@ -346,7 +346,6 @@ export class SeparationsComponent implements OnInit, OnChanges, OnDestroy {
  }
 
  loadSeparations(): void {
-  console.log('RUNL');
   if (this.isRunningInBrowser) {
    return;
   }
@@ -360,7 +359,6 @@ export class SeparationsComponent implements OnInit, OnChanges, OnDestroy {
   this.controller
    .getStyleCodesFromExcel(this.teamCode)
    .then((styleResult) => {
-    console.log('STYLE', { styleResult });
     if (!styleResult.success || !styleResult.styleCodes || styleResult.styleCodes.length === 0) {
      this.separations = [];
      this.isLoadingSeparations = false;
@@ -370,10 +368,7 @@ export class SeparationsComponent implements OnInit, OnChanges, OnDestroy {
 
     const styleCodes = styleResult.styleCodes;
 
-    console.log('GBD');
-
     return this.controller.getProfileNamesFromExcel(styleCodes).then((profileResult) => {
-     console.log('[PROFILE]:', { profileResult });
      if (!profileResult.success || !profileResult.profileMap) {
       this.separations = [];
       this.isLoadingSeparations = false;
@@ -399,8 +394,6 @@ export class SeparationsComponent implements OnInit, OnChanges, OnDestroy {
       sepFileName: '',
       isCreated: false
      }));
-
-     console.log('[SEP]', { separationsList });
 
      this.separations = separationsList;
      this.isLoadingSeparations = false;

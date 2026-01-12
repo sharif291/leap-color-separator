@@ -1,6 +1,4 @@
 <div class="graphic-separation-container">
- <div class="panelTitle mb-5">Manage Separations</div>
-
  <div *ngIf="!hasVersionDocument && !isCheckingDocument" class="organize-graphics-content">
   <div class="panelTitle mx-5" style="text-align: center; padding: 40px 20px">
    <span *ngIf="isRunningInBrowser">Please run this in Illustrator</span>
@@ -27,9 +25,9 @@
  <div
   *ngIf="hasVersionDocument && hasGraphicsPositions && !isLoadingGraphics && !isCheckingDocument"
  >
-  <div class="section mb-15">
+  <div class="">
    <app-dropdown
-    label="Graphic:"
+    label="Graphic"
     [value]="selectedGraphic"
     [items]="graphicOptions"
     (onChange)="onGraphicChange($event)"
@@ -43,9 +41,8 @@
    </div>
   </div>
 
-  <div class="separations-section">
+  <div class="">
    <div class="section-header">
-    <span class="section-title">Separations</span>
     <button class="add-separation-link">Add Separation...</button>
    </div>
 
